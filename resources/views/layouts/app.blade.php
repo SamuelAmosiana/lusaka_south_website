@@ -129,8 +129,6 @@
         .faq-number{width:35px;height:35px;background:linear-gradient(135deg,var(--primary-green),var(--dark-green));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
         .faq-category-badge{background:var(--gray-100);color:var(--gray-600);padding:4px 12px;border-radius:15px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
         .faq-answer{color:var(--gray-800);line-height:1.8;margin-top:10px}
-        @keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-        .animate-in{animation:fadeInUp .6s ease forwards}
         @keyframes fadeIn{from{opacity:0}to{opacity:1}}
         @keyframes zoomIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
         @media(max-width:768px){
@@ -154,6 +152,7 @@
         @media(max-width:480px){.gallery-grid{grid-template-columns:1fr}.section{padding:50px 0}}
         @media print{.navbar,.footer{display:none}.page-header{margin-top:0}}
     </style>
+    @include('partials.scroll-animations', ['part' => 'styles'])
     @yield('styles')
 </head>
 <body>
@@ -243,16 +242,8 @@ function openPDFNewTab(){if(currentPDFUrl) window.open(currentPDFUrl,'_blank');}
 document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){closeImagePreview();closePDFViewer();}
 });
-
-// Scroll animations
-function animateOnScroll(){
-    document.querySelectorAll('.card,.update-card').forEach(el=>{
-        if(el.getBoundingClientRect().top<window.innerHeight-100) el.classList.add('animate-in');
-    });
-}
-window.addEventListener('scroll',animateOnScroll);
-animateOnScroll();
 </script>
+@include('partials.scroll-animations', ['part' => 'scripts'])
 @yield('scripts')
 </body>
 </html>

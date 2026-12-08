@@ -83,6 +83,7 @@
         @media(min-width:901px){.mobile-title{display:none}}
         @media(prefers-reduced-motion:reduce){*{transition:none!important}}
     </style>
+    @include('partials.scroll-animations', ['part' => 'styles'])
 </head>
 <body>
 <div class="login-wrap">
@@ -183,5 +184,6 @@
     });
 })();
 </script>
+@include('partials.scroll-animations', ['part' => 'scripts', 'fast' => true])
 </body>
 </html>

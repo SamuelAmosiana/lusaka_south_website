@@ -5,9 +5,14 @@
 
 @section('styles')
 <style>
-.hero{background:url('{{ $hero?->image_url ?? asset('images/lsuc site cover img.jpeg') }}') center/cover no-repeat;height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;margin-top:80px;position:relative}
-.hero::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.45)}
-.hero-content{position:relative;z-index:1;max-width:1200px;width:94%;padding:45px 30px;background:rgba(0,0,0,.45);backdrop-filter:blur(5px);border-radius:20px;border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.hero{background:url('{{ $hero?->image_url ?? asset('images/lsuc site cover img.jpeg') }}') center/cover no-repeat;height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;margin-top:80px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:1}
+.hero-bg-slides{position:absolute;inset:0;z-index:0;pointer-events:none}
+.hero-bg-slide{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transform:scale(1.06);z-index:0;will-change:opacity,transform}
+.hero-bg-slide.is-leaving{opacity:1;transform:scale(1);z-index:0}
+.hero-bg-slide.active{opacity:1;transform:scale(1);z-index:1;transition:opacity .85s ease-in-out,transform 2.4s ease-out}
+@media(prefers-reduced-motion:reduce){.hero-bg-slide{transform:none}.hero-bg-slide.active{transition:opacity .4s ease}}
+.hero-content{position:relative;z-index:2;max-width:1200px;width:94%;padding:45px 30px;background:rgba(0,0,0,.45);backdrop-filter:blur(5px);border-radius:20px;border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 32px rgba(0,0,0,.2)}
 .hero h1{font-size:clamp(1.8rem,3.6vw,3.2rem);margin-bottom:20px;font-weight:700;text-shadow:2px 2px 4px rgba(0,0,0,.3);letter-spacing:-.5px;white-space:nowrap}
 .hero .motto{font-size:1.8rem;color:var(--light-orange);font-style:italic;margin-bottom:25px}
 .hero p{font-size:1.15rem;margin-bottom:35px;opacity:.9}
@@ -109,6 +114,13 @@
 @section('content')
 {{-- Hero --}}
 <section class="hero" id="home-hero">
+    @if(isset($heroSlides) && $heroSlides->isNotEmpty())
+    <div class="hero-bg-slides" aria-hidden="true">
+        @foreach($heroSlides as $slideUrl)
+        <div class="hero-bg-slide {{ $loop->first ? 'active' : '' }}" data-src="{{ $slideUrl }}" style="background-image:url('{{ $slideUrl }}')"></div>
+        @endforeach
+    </div>
+    @endif
     <div class="hero-content">
         <h1>{{ $hero?->header_title ?: config('site.name') }}</h1>
         @if($hero?->header_subtitle)<div class="motto">{{ $hero->header_subtitle }}</div>@endif
@@ -475,6 +487,63 @@
 
 @section('scripts')
 <script>
+// Hero Background Slideshow (interchange every 2 seconds)
+(function() {
+    const heroSlides = Array.from(document.querySelectorAll('#home-hero .hero-bg-slide'));
+    if (heroSlides.length < 2) return;
+
+    // Preload images for seamless transitions
+    heroSlides.forEach(slide => {
+        const src = slide.getAttribute('data-src');
+        if (src) {
+            const img = new Image();
+            img.src = src;
+        }
+    });
+
+    let heroIdx = 0;
+    let heroTimer = null;
+
+    function advanceHeroSlide() {
+        const prev = heroSlides[heroIdx];
+        heroIdx = (heroIdx + 1) % heroSlides.length;
+        const next = heroSlides[heroIdx];
+
+        // Keep previous slide opaque underneath while the incoming slide fades & settles cleanly
+        prev.classList.remove('active');
+        prev.classList.add('is-leaving');
+
+        // Reset incoming slide to its start scale before triggering transition
+        next.classList.remove('is-leaving', 'active');
+        void next.offsetWidth;
+        next.classList.add('active');
+
+        setTimeout(() => {
+            prev.classList.remove('is-leaving');
+        }, 900);
+    }
+
+    function startHeroSlideshow() {
+        if (!heroTimer) {
+            heroTimer = setInterval(advanceHeroSlide, 2000);
+        }
+    }
+
+    function stopHeroSlideshow() {
+        if (heroTimer) {
+            clearInterval(heroTimer);
+            heroTimer = null;
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopHeroSlideshow();
+        else startHeroSlideshow();
+    });
+
+    startHeroSlideshow();
+})();
+
 // Campus Carousel
 let currentSlide=0;
 const slides=document.querySelectorAll('.carousel-image');

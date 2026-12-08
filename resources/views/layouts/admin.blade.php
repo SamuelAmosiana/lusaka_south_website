@@ -68,6 +68,7 @@
         .logout-modal-actions .btn{min-width:130px;justify-content:center}
         @keyframes logout-fade{from{opacity:0}to{opacity:1}}
     </style>
+    @include('partials.scroll-animations', ['part' => 'styles'])
     @yield('styles')
 </head>
 <body>
@@ -181,6 +182,7 @@
     });
 })();
 </script>
+@include('partials.scroll-animations', ['part' => 'scripts', 'fast' => true])
 @yield('scripts')
 </body>
 </html>
